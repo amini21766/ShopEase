@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -56,21 +57,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   });
                 },
                 itemBuilder: (context, index) {
-                  return Image.network(
-                    widget.product.images[index],
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Center(
-                        child: CircularProgressIndicator(
-                          value: loadingProgress.expectedTotalBytes != null
-                              ? loadingProgress.cumulativeBytesLoaded /
-                                  loadingProgress.expectedTotalBytes!
-                              : null,
-                        ),
-                      );
-                    },
-                  );
+                  return _buildProductImage(widget.product.images[index]);
                 },
               ),
             ),
@@ -79,7 +66,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 widget.product.images.length,
-                (index) => Container(
+                    (index) => Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   width: index == _currentImageIndex ? 12 : 8,
                   height: index == _currentImageIndex ? 12 : 8,
@@ -92,7 +79,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -116,7 +103,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  
+
                   // Rating
                   Row(
                     children: [
@@ -145,7 +132,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Price
                   Row(
                     children: [
@@ -185,7 +172,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Size Selection
                   Text(
                     'Size: $_selectedSize',
@@ -233,7 +220,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     }).toList(),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Color Selection
                   Text(
                     'Color: $_selectedColor',
@@ -281,7 +268,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     }).toList(),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Quantity
                   Row(
                     children: [
@@ -323,7 +310,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Description
                   const Text(
                     'Description',
@@ -414,6 +401,65 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Helper method to build image (local or network)
+  Widget _buildProductImage(String imagePath) {
+    if (_isLocalPath(imagePath)) {
+      final file = File(imagePath);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          fit: BoxFit.cover,
+          width: double.infinity,
+        );
+      } else {
+        return _buildPlaceholder();
+      }
+    } else {
+      return Image.network(
+        imagePath,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                  loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder();
+        },
+      );
+    }
+  }
+
+  // Check if path is local
+  bool _isLocalPath(String path) {
+    return path.startsWith('/') ||
+        path.startsWith('file://') ||
+        path.startsWith('content://') ||
+        (!path.startsWith('http://') && !path.startsWith('https://'));
+  }
+
+  // Placeholder for missing images
+  Widget _buildPlaceholder() {
+    return Container(
+      width: double.infinity,
+      color: Colors.grey[300],
+      child: const Center(
+        child: Icon(
+          Icons.image,
+          size: 60,
+          color: Colors.grey,
         ),
       ),
     );

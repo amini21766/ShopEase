@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/product.dart';
+import '../services/product_service.dart';
 
 class ProductProvider extends ChangeNotifier {
   List<Product> _products = [];
@@ -26,8 +27,8 @@ class ProductProvider extends ChangeNotifier {
     if (_searchQuery.isNotEmpty) {
       filtered = filtered
           .where((product) =>
-              product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              product.brand.toLowerCase().contains(_searchQuery.toLowerCase()))
+      product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          product.brand.toLowerCase().contains(_searchQuery.toLowerCase()))
           .toList();
     }
 
@@ -38,12 +39,54 @@ class ProductProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
-    _products = _getDummyProducts();
-    _categories = ['All', ..._products.map((p) => p.category).toSet()];
+    try {
+      // Fetch products from Firestore
+      final products = await ProductService.getProducts().first;
+
+      _products = products;
+      _categories = ['All', ..._products.map((p) => p.category).toSet()];
+
+      // If no products in Firestore, load dummy products
+      if (_products.isEmpty) {
+        _products = _getDummyProducts();
+        _categories = ['All', ..._products.map((p) => p.category).toSet()];
+      }
+    } catch (e) {
+      print('Error fetching products: $e');
+      // Fallback to dummy products if Firestore fails
+      _products = _getDummyProducts();
+      _categories = ['All', ..._products.map((p) => p.category).toSet()];
+    }
+
     _isLoading = false;
     notifyListeners();
+  }
+
+  // Add a new product to the list
+  void addProduct(Product product) {
+    _products.insert(0, product);
+
+    // Update categories if new category
+    if (!_categories.contains(product.category)) {
+      _categories.add(product.category);
+    }
+
+    notifyListeners();
+  }
+
+  // Remove a product from the list
+  void removeProduct(String productId) {
+    _products.removeWhere((product) => product.id == productId);
+    notifyListeners();
+  }
+
+  // Update a product in the list
+  void updateProduct(Product updatedProduct) {
+    final index = _products.indexWhere((p) => p.id == updatedProduct.id);
+    if (index != -1) {
+      _products[index] = updatedProduct;
+      notifyListeners();
+    }
   }
 
   void setSelectedCategory(String category) {
@@ -62,7 +105,7 @@ class ProductProvider extends ChangeNotifier {
         id: '1',
         name: 'Wireless Headphones',
         description:
-            'Premium wireless headphones with noise cancellation technology. Features 30-hour battery life, comfortable ear cushions, and crystal clear sound quality.',
+        'Premium wireless headphones with noise cancellation technology. Features 30-hour battery life, comfortable ear cushions, and crystal clear sound quality.',
         price: 89.99,
         originalPrice: 149.99,
         imageUrl: 'https://picsum.photos/400/400?random=1',
@@ -84,7 +127,7 @@ class ProductProvider extends ChangeNotifier {
         id: '2',
         name: 'Smart Watch Pro',
         description:
-            'Advanced smartwatch with health monitoring, GPS tracking, and 7-day battery life. Compatible with iOS and Android.',
+        'Advanced smartwatch with health monitoring, GPS tracking, and 7-day battery life. Compatible with iOS and Android.',
         price: 199.99,
         originalPrice: 299.99,
         imageUrl: 'https://picsum.photos/400/400?random=4',
@@ -105,7 +148,7 @@ class ProductProvider extends ChangeNotifier {
         id: '3',
         name: 'Running Shoes',
         description:
-            'Lightweight running shoes with responsive cushioning and breathable mesh upper. Perfect for daily training and long runs.',
+        'Lightweight running shoes with responsive cushioning and breathable mesh upper. Perfect for daily training and long runs.',
         price: 79.99,
         originalPrice: 129.99,
         imageUrl: 'https://picsum.photos/400/400?random=6',
@@ -127,7 +170,7 @@ class ProductProvider extends ChangeNotifier {
         id: '4',
         name: 'Leather Backpack',
         description:
-            'Handcrafted genuine leather backpack with laptop compartment and multiple pockets. Perfect for work, school, or travel.',
+        'Handcrafted genuine leather backpack with laptop compartment and multiple pockets. Perfect for work, school, or travel.',
         price: 129.99,
         originalPrice: 199.99,
         imageUrl: 'https://picsum.photos/400/400?random=9',
@@ -148,7 +191,7 @@ class ProductProvider extends ChangeNotifier {
         id: '5',
         name: 'Coffee Maker',
         description:
-            'Programmable coffee maker with thermal carafe, 12-cup capacity, and auto-brew timer. Wake up to fresh coffee every morning.',
+        'Programmable coffee maker with thermal carafe, 12-cup capacity, and auto-brew timer. Wake up to fresh coffee every morning.',
         price: 59.99,
         originalPrice: 89.99,
         imageUrl: 'https://picsum.photos/400/400?random=11',
@@ -169,7 +212,7 @@ class ProductProvider extends ChangeNotifier {
         id: '6',
         name: 'Yoga Mat',
         description:
-            'Premium non-slip yoga mat with alignment lines and carrying strap. Extra thick for comfort and joint protection.',
+        'Premium non-slip yoga mat with alignment lines and carrying strap. Extra thick for comfort and joint protection.',
         price: 29.99,
         originalPrice: 49.99,
         imageUrl: 'https://picsum.photos/400/400?random=13',
@@ -190,7 +233,7 @@ class ProductProvider extends ChangeNotifier {
         id: '7',
         name: 'Bluetooth Speaker',
         description:
-            'Portable Bluetooth speaker with 360° sound, deep bass, and 24-hour battery life. Waterproof design perfect for outdoor use.',
+        'Portable Bluetooth speaker with 360° sound, deep bass, and 24-hour battery life. Waterproof design perfect for outdoor use.',
         price: 49.99,
         originalPrice: 79.99,
         imageUrl: 'https://picsum.photos/400/400?random=15',
@@ -211,7 +254,7 @@ class ProductProvider extends ChangeNotifier {
         id: '8',
         name: 'Sunglasses',
         description:
-            'Stylish polarized sunglasses with UV400 protection. Lightweight frame with scratch-resistant lenses.',
+        'Stylish polarized sunglasses with UV400 protection. Lightweight frame with scratch-resistant lenses.',
         price: 39.99,
         originalPrice: 69.99,
         imageUrl: 'https://picsum.photos/400/400?random=17',

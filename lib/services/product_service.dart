@@ -53,12 +53,22 @@ class ProductService {
     }
   }
 
-  // Add Product
+  // Add Product (simple version)
   static Future<void> addProduct(Product product) async {
     try {
       await FirebaseService.productsCollection.doc(product.id).set(product.toJson());
     } catch (e) {
       print('Error adding product: $e');
+      rethrow;
+    }
+  }
+
+  // Add Product with additional data (seller info, timestamps)
+  static Future<void> addProductWithData(String productId, Map<String, dynamic> productData) async {
+    try {
+      await FirebaseService.productsCollection.doc(productId).set(productData);
+    } catch (e) {
+      print('Error adding product with data: $e');
       rethrow;
     }
   }
@@ -69,6 +79,16 @@ class ProductService {
       await FirebaseService.productsCollection.doc(product.id).update(product.toJson());
     } catch (e) {
       print('Error updating product: $e');
+      rethrow;
+    }
+  }
+
+  // Update Product with custom data
+  static Future<void> updateProductData(String productId, Map<String, dynamic> data) async {
+    try {
+      await FirebaseService.productsCollection.doc(productId).update(data);
+    } catch (e) {
+      print('Error updating product data: $e');
       rethrow;
     }
   }
@@ -128,6 +148,7 @@ class ProductService {
       await FirebaseService.productsCollection.doc(productId).update({
         'stockQuantity': newStock,
         'inStock': newStock > 0,
+        'updatedAt': DateTime.now().toIso8601String(),
       });
     } catch (e) {
       print('Error updating stock: $e');
@@ -143,6 +164,57 @@ class ProductService {
     } catch (e) {
       print('Error getting products count: $e');
       return 0;
+    }
+  }
+
+  // Get Products Count by Seller
+  static Future<int> getSellerProductsCount(String sellerId) async {
+    try {
+      final snapshot = await FirebaseService.productsCollection
+          .where('sellerId', isEqualTo: sellerId)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
+    } catch (e) {
+      print('Error getting seller products count: $e');
+      return 0;
+    }
+  }
+
+  // Get Products with real-time updates for a specific seller
+  static Stream<List<Product>> getSellerProductsStream(String sellerId) {
+    return FirebaseService.productsCollection
+        .where('sellerId', isEqualTo: sellerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs
+          .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  // Delete Product Image from Storage
+  static Future<void> deleteProductImage(String imageUrl) async {
+    try {
+      final ref = FirebaseService.storage.refFromURL(imageUrl);
+      await ref.delete();
+    } catch (e) {
+      print('Error deleting product image: $e');
+    }
+  }
+
+  // Update Product Rating
+  static Future<void> updateProductRating(String productId, double newRating, int newReviews) async {
+    try {
+      await FirebaseService.productsCollection.doc(productId).update({
+        'rating': newRating,
+        'reviews': newReviews,
+        'updatedAt': DateTime.now().toIso8601String(),
+      });
+    } catch (e) {
+      print('Error updating product rating: $e');
+      rethrow;
     }
   }
 }

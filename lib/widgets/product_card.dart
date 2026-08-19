@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:provider/provider.dart';
@@ -43,22 +44,7 @@ class ProductCard extends StatelessWidget {
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16),
                     ),
-                    child: Image.network(
-                      product.imageUrl,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return Center(
-                          child: CircularProgressIndicator(
-                            value: loadingProgress.expectedTotalBytes != null
-                                ? loadingProgress.cumulativeBytesLoaded /
-                                    loadingProgress.expectedTotalBytes!
-                                : null,
-                          ),
-                        );
-                      },
-                    ),
+                    child: _buildProductImage(),
                   ),
                   Positioned(
                     top: 8,
@@ -82,7 +68,7 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             // Product Details
             Padding(
               padding: const EdgeInsets.all(12),
@@ -189,6 +175,70 @@ class ProductCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Helper method to build image (local or network)
+  Widget _buildProductImage() {
+    final imageUrl = product.imageUrl;
+
+    // Check if it's a local file path
+    if (_isLocalPath(imageUrl)) {
+      final file = File(imageUrl);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      } else {
+        // File doesn't exist, show placeholder
+        return _buildPlaceholder();
+      }
+    } else {
+      // It's a network URL
+      return Image.network(
+        imageUrl,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                  loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder();
+        },
+      );
+    }
+  }
+
+  // Check if path is local
+  bool _isLocalPath(String path) {
+    return path.startsWith('/') ||
+        path.startsWith('file://') ||
+        path.startsWith('content://') ||
+        (!path.startsWith('http://') && !path.startsWith('https://'));
+  }
+
+  // Placeholder for missing images
+  Widget _buildPlaceholder() {
+    return Container(
+      width: double.infinity,
+      color: Colors.grey[300],
+      child: const Center(
+        child: Icon(
+          Icons.image,
+          size: 50,
+          color: Colors.grey,
         ),
       ),
     );

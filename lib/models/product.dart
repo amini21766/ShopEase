@@ -14,6 +14,10 @@
   final String brand;
   final List<String> sizes;
   final List<String> colors;
+  final String? sellerId; // Add seller ID
+  final String? sellerName; // Add seller name
+  final DateTime? createdAt; // Add creation timestamp
+  final DateTime? updatedAt; // Add update timestamp
 
   Product({
     required this.id,
@@ -31,6 +35,10 @@
     required this.brand,
     required this.sizes,
     required this.colors,
+    this.sellerId,
+    this.sellerName,
+    this.createdAt,
+    this.updatedAt,
   });
 
   double get discountPercentage {
@@ -57,6 +65,14 @@
       brand: json['brand'] as String? ?? '',
       sizes: List<String>.from(json['sizes'] as List? ?? []),
       colors: List<String>.from(json['colors'] as List? ?? []),
+      sellerId: json['sellerId'] as String?,
+      sellerName: json['sellerName'] as String?,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString())
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.tryParse(json['updatedAt'].toString())
+          : null,
     );
   }
 
@@ -77,6 +93,55 @@
       'brand': brand,
       'sizes': sizes,
       'colors': colors,
+      'sellerId': sellerId,
+      'sellerName': sellerName,
+      'createdAt': createdAt?.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
     };
+  }
+
+  // Copy with method for updating product
+  Product copyWith({
+    String? id,
+    String? name,
+    String? description,
+    double? price,
+    double? originalPrice,
+    String? imageUrl,
+    List<String>? images,
+    String? category,
+    double? rating,
+    int? reviews,
+    bool? inStock,
+    int? stockQuantity,
+    String? brand,
+    List<String>? sizes,
+    List<String>? colors,
+    String? sellerId,
+    String? sellerName,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      price: price ?? this.price,
+      originalPrice: originalPrice ?? this.originalPrice,
+      imageUrl: imageUrl ?? this.imageUrl,
+      images: images ?? this.images,
+      category: category ?? this.category,
+      rating: rating ?? this.rating,
+      reviews: reviews ?? this.reviews,
+      inStock: inStock ?? this.inStock,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
+      brand: brand ?? this.brand,
+      sizes: sizes ?? this.sizes,
+      colors: colors ?? this.colors,
+      sellerId: sellerId ?? this.sellerId,
+      sellerName: sellerName ?? this.sellerName,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
   }
 }
