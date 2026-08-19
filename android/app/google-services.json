@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "583750882312",
+    "project_id": "shopease-app-1234",
+    "storage_bucket": "shopease-app-1234.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583750882312:android:0c67e7fd48bb3909352dbd",
+        "android_client_info": {
+          "package_name": "com.example.flutter_ecommerce_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbGqANondxfbKH78PfGkT_x7SKxwMLIBs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
